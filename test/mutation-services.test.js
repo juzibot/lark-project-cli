@@ -4,7 +4,7 @@ const test = require('node:test');
 require('ts-node/register/transpile-only');
 const { PreviewStore } = require('../src/services/preview-store');
 const { WorkItemMutationService } = require('../src/services/work-item-mutation-service');
-const { validateAttachmentUrl } = require('../src/services/api-client');
+const { ApiClient, validateAttachmentUrl } = require('../src/services/api-client');
 const { createMcpServer } = require('../src/mcp/server');
 const { toMutationInput } = require('../src/mcp/server');
 const { getMissingConfigKeys, isConfigComplete } = require('../src/utils/config-path');
@@ -223,4 +223,27 @@ test('附件 URL 拒绝 IPv4-compatible IPv6 私网地址', async () => {
   await assert.rejects(validateAttachmentUrl('https://[::192.168.1.1]/a.txt'), /非公网地址|内网地址/);
   await assert.rejects(validateAttachmentUrl('https://[::7f00:1]/a.txt'), /非公网地址|内网地址/);
   await assert.rejects(validateAttachmentUrl('https://[::c0a8:101]/a.txt'), /非公网地址|内网地址/);
+});
+
+test('创建请求附加幂等键时仍保留插件认证请求头', async () => {
+  const client = new ApiClient({
+    baseUrl: 'https://project.feishu.cn', projectKey: 'project', pluginId: 'plugin', pluginSecret: 'secret', userKey: 'user',
+  });
+  let request;
+  client.http = {
+    post: async () => ({ data: { data: { token: 'plugin-token' } } }),
+    request: async (config) => {
+      request = config;
+      return { data: { data: { work_item_id: '1' } } };
+    },
+  };
+
+  await client.post('work_item/create', { name: '验证' }, { headers: { 'X-IDEM-UUID': 'idempotency-key' } });
+
+  assert.deepEqual(request.headers, {
+    'X-Plugin-Token': 'plugin-token',
+    'X-User-Key': 'user',
+    'Content-Type': 'application/json',
+    'X-IDEM-UUID': 'idempotency-key',
+  });
 });

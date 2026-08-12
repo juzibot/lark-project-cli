@@ -1,6 +1,6 @@
 import axios, { AxiosInstance, AxiosRequestConfig, Method } from 'axios';
 import { lookup as dnsLookup, promises as dns } from 'dns';
-import { isIP } from 'net';
+import { isIP, LookupFunction } from 'net';
 import { Agent as HttpsAgent } from 'https';
 import { Transform } from 'stream';
 import { CacheService } from '../utils/cache';
@@ -98,12 +98,12 @@ export class ApiClient {
 
     try {
       const response = await this.http.request({
+        ...config,
         method,
         url,
         data: method !== 'GET' ? data : undefined,
         params: method === 'GET' ? data : undefined,
         headers: { ...headers, ...config?.headers },
-        ...config,
       });
 
       const result = response.data;
@@ -225,10 +225,10 @@ export class ApiClient {
       const headers = await this.getHeaders();
 
       const safeUrl = await validateAttachmentUrl(fileUrl);
-      const secureLookup = (hostname: string, _options: unknown, callback: (error: Error | null, address?: string, family?: number) => void) => {
+      const secureLookup: LookupFunction = (hostname, _options, callback) => {
         dnsLookup(hostname, (error, address, family) => {
-          if (error) return callback(error);
-          if (!address || !isPublicAddress(address)) return callback(new LarkApiError('VALIDATION_FAILED', '附件 URL 解析到了非公网地址'));
+          if (error) return callback(error, '');
+          if (!address || !isPublicAddress(address)) return callback(new LarkApiError('VALIDATION_FAILED', '附件 URL 解析到了非公网地址'), '');
           return callback(null, address, family);
         });
       };

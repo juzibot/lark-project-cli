@@ -131,9 +131,11 @@ export function getMissingConfigKeys(config?: Record<string, string>): string[] 
 
 /** 与 ApiClient 一致：进程环境变量优先于传入或文件配置。 */
 export function getEffectiveConfig(config?: Record<string, string>): Record<string, string> {
-  return { ...(config || loadConfig()), ...Object.fromEntries(
-    Object.entries(process.env).filter(([, value]): value is string => typeof value === 'string' && value.length > 0),
-  ) };
+  const environmentConfig: Record<string, string> = {};
+  for (const [key, value] of Object.entries(process.env)) {
+    if (typeof value === 'string' && value.length > 0) environmentConfig[key] = value;
+  }
+  return { ...(config || loadConfig()), ...environmentConfig };
 }
 
 /**
