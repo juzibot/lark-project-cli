@@ -43,6 +43,51 @@ npm run build
 npm link   # optional: link as global command
 ```
 
+## 升级
+
+`main` 合并后的版本需要先发布到 npm，其他用户再按自己的安装方式升级。升级不改动已有的插件凭据：全局配置仍在 `~/.lark-project/config`，项目级配置仍在当前目录的 `.env`。
+
+### 通过 npx 使用
+
+每次使用时指定 `@latest`，即可拉取 npm 上最新已发布版本：
+
+```bash
+npx --yes lark-project-cli@latest list-types
+```
+
+### 全局安装用户
+
+```bash
+npm install -g lark-project-cli@latest
+lark-project --version
+lark-project doctor
+```
+
+若要使用 MCP，升级后重启 MCP 客户端（例如 Claude Desktop、Cursor 或 Codex）；配置中的命令保持为 `lark-project-mcp` 即可。
+
+```json
+{
+  "command": "lark-project-mcp"
+}
+```
+
+### 源码安装用户
+
+在已有仓库中同步 `main` 并重新安装、构建：
+
+```bash
+cd /path/to/lark-project-cli
+git fetch origin
+git switch main
+git pull --ff-only origin main
+npm ci
+npm run build
+npm link
+lark-project --version
+```
+
+如果 MCP 配置的 `command` 是 `node` 且 `args` 指向仓库内的 `dist/mcp/cli.js`，构建完成后重启 MCP 客户端即可加载新版本。
+
 ## Configuration
 
 ### Admin first-time setup
