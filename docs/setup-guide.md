@@ -64,7 +64,7 @@ If the wizard doesn't work for your case, follow these steps manually.
 
 - Joined a Lark Project space
 - Have space admin permissions (or admin assists with plugin creation)
-- Node.js 16+
+- Node.js 18+
 
 ### Step 1: Find Project Space Key
 
@@ -161,14 +161,9 @@ If using a private deployment of Lark Project, change `LARK_BASE_URL` to your pr
 
 If you use Claude Code or other MCP-compatible tools, you can configure the Lark Project MCP Server.
 
-1. Obtain an MCP user token (refer to the official Lark Project MCP documentation)
-2. Add to `.env`:
-
-```env
-MCP_USER_TOKEN=your-mcp-user-token
-```
-
-3. `.mcp.json` will automatically read this environment variable
+1. Build the local MCP Server: `npm run build`
+2. Copy `mcp.example.json` into your MCP client configuration.
+3. Inject the same `LARK_PROJECT_KEY`、`LARK_PLUGIN_ID`、`LARK_PLUGIN_SECRET` and `LARK_USER_KEY` used by the CLI through the client environment. Do not write real secrets into the configuration file.
 
 ---
 
