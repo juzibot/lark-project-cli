@@ -115,7 +115,7 @@ export function readGlobalConfig(): Record<string, string> {
  * 检查配置是否完整（必填项是否存在）
  */
 export function isConfigComplete(config?: Record<string, string>): boolean {
-  const c = config || loadConfig();
+  const c = getEffectiveConfig(config);
   const required = ['LARK_PROJECT_KEY', 'LARK_PLUGIN_ID', 'LARK_PLUGIN_SECRET', 'LARK_USER_KEY'];
   return required.every(key => !!c[key]);
 }
@@ -124,9 +124,16 @@ export function isConfigComplete(config?: Record<string, string>): boolean {
  * 返回缺失的必填配置项
  */
 export function getMissingConfigKeys(config?: Record<string, string>): string[] {
-  const c = config || loadConfig();
+  const c = getEffectiveConfig(config);
   const required = ['LARK_PROJECT_KEY', 'LARK_PLUGIN_ID', 'LARK_PLUGIN_SECRET', 'LARK_USER_KEY'];
   return required.filter(key => !c[key]);
+}
+
+/** 与 ApiClient 一致：进程环境变量优先于传入或文件配置。 */
+export function getEffectiveConfig(config?: Record<string, string>): Record<string, string> {
+  return { ...(config || loadConfig()), ...Object.fromEntries(
+    Object.entries(process.env).filter(([, value]): value is string => typeof value === 'string' && value.length > 0),
+  ) };
 }
 
 /**

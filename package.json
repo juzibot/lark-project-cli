@@ -1,13 +1,16 @@
 {
   "name": "lark-project-cli",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Lark Project CLI - Universal API command-line interface for Lark Project",
   "main": "dist/index.js",
   "bin": {
-    "lark-project": "dist/cli.js"
+    "lark-project": "dist/cli.js",
+    "lark-project-mcp": "dist/mcp/cli.js"
   },
   "scripts": {
     "build": "node ./node_modules/typescript/bin/tsc",
+    "test": "npm run build && node --test test/*.test.js",
+    "mcp": "node dist/mcp/cli.js",
     "dev": "npx ts-node src/cli.ts",
     "start": "node dist/cli.js",
     "prepublishOnly": "npm run build"
@@ -20,7 +23,7 @@
     "package.json"
   ],
   "engines": {
-    "node": ">=16.0.0"
+    "node": ">=18.0.0"
   },
   "keywords": [
     "lark",
@@ -31,11 +34,14 @@
   "author": "suchang",
   "license": "ISC",
   "dependencies": {
-    "axios": "^1.7.9",
+    "@hono/node-server": "^2.1.0",
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "axios": "^1.19.0",
     "chalk": "^4.1.2",
     "commander": "^12.0.0",
     "dotenv": "^16.4.0",
-    "form-data": "^4.0.0"
+    "form-data": "^4.0.6",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

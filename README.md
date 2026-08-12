@@ -94,7 +94,6 @@ See [Setup Guide](docs/setup-guide.md) for detailed credential acquisition steps
 | `LARK_PLUGIN_ID` | Plugin ID |
 | `LARK_PLUGIN_SECRET` | Plugin Secret |
 | `LARK_USER_KEY` | User key |
-| `MCP_USER_TOKEN` | MCP user token (optional, for Claude integration) |
 
 ### Diagnostics
 
@@ -231,6 +230,25 @@ Discovers all possible statuses and their distribution by sampling, default 500 
 ```bash
 lark-project upload-file --type <type> --id <id> --field <field_key> --url <file_url>
 ```
+
+`--field-alias` 可用于附件字段在当前空间要求别名的场景。
+
+## MCP Server
+
+仓内 MCP Server 复用 CLI 的插件凭据，不再依赖远程 `@lark-project/mcp` 代理。构建后运行：
+
+```bash
+npm run build
+npm run mcp
+```
+
+将 [mcp.example.json](mcp.example.json) 配置加入 MCP 客户端，并通过环境变量注入 `LARK_PROJECT_KEY`、`LARK_PLUGIN_ID`、`LARK_PLUGIN_SECRET` 与 `LARK_USER_KEY`；不要在配置文件中写入真实密钥。
+
+读工具：`list_work_item_types`、`list_team_members`、`get_work_item`、`list_work_items`、`search_work_items`、`get_comments`、`get_workflow`、`list_related_work_items`。
+
+写工具：`create_work_item`、`update_work_item`、`transition_work_item`、`add_comment`、`update_comment`、`upload_attachment`、`unlink_space_relation`。每个写工具默认为 `mode=preview`，返回五分钟有效、一次性的 `operationToken`；提交时传入相同参数和 `mode=commit`。
+
+`transition_work_item` 需要飞书项目返回的 `transitionId`，不接受展示状态名。当前不提供“绑定关联工作项”工具：跨空间绑定请求体尚未从公开 API 契约确认，避免因猜测参数误写数据。
 
 ### Supported work item types
 

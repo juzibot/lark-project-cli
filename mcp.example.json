@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "lark-project": {
+      "command": "node",
+      "args": ["dist/mcp/cli.js"],
+      "env": {
+        "LARK_BASE_URL": "${LARK_BASE_URL}",
+        "LARK_PROJECT_KEY": "${LARK_PROJECT_KEY}",
+        "LARK_PLUGIN_ID": "${LARK_PLUGIN_ID}",
+        "LARK_PLUGIN_SECRET": "${LARK_PLUGIN_SECRET}",
+        "LARK_USER_KEY": "${LARK_USER_KEY}"
+      }
+    }
+  }
+}
