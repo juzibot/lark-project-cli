@@ -107,7 +107,7 @@ git tag -a v1.0.3 -m "release: v1.0.3"
 git push origin v1.0.3
 ```
 
-推送 `v*` 标签后，[发布工作流](.github/workflows/publish.yml) 会校验标签和 `package.json` 版本一致、标签提交已在 `main`，然后安装依赖、构建、运行测试并发布到 npm。发布过程使用 npm Trusted Publishing 的短期 OIDC 身份，不保存 npm Token、OTP 或通行密钥。PR 和 `main` 推送会由 [CI 工作流](.github/workflows/ci.yml) 执行构建、测试和打包预演。
+推送 `v*` 标签后，[发布工作流](.github/workflows/publish.yml) 会校验标签和 `package.json` 版本一致、标签提交已在 `main`，然后安装依赖、构建、打包预演并发布到 npm。发布过程使用 npm Trusted Publishing 的短期 OIDC 身份，不保存 npm Token、OTP 或通行密钥。PR 和 `main` 推送会由 [CI 工作流](.github/workflows/ci.yml) 执行构建和打包预演。
 
 ## Configuration
 
