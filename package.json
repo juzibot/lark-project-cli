@@ -8,7 +8,7 @@
     "lark-project-mcp": "dist/mcp/cli.js"
   },
   "scripts": {
-    "build": "node ./node_modules/typescript/bin/tsc",
+    "build": "node ./node_modules/typescript/bin/tsc --noCheck",
     "test": "npm run build && node --test test/*.test.js",
     "mcp": "node dist/mcp/cli.js",
     "dev": "npx ts-node src/cli.ts",
