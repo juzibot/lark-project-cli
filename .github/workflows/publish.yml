@@ -1,0 +1,47 @@
+name: Publish npm package
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm-production
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22.14.0
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      # npm Trusted Publishing 要求 npm CLI 11.5.1 或更高版本。
+      - run: npm install --global npm@^11.5.1
+      - run: npm ci
+      - run: npm test
+
+      - name: Verify release tag
+        shell: bash
+        run: |
+          package_version="$(node -p \"require('./package.json').version\")"
+          tag_version="${GITHUB_REF_NAME#v}"
+          test "$package_version" = "$tag_version" || {
+            echo "Tag v$tag_version 与 package.json 版本 $package_version 不一致" >&2
+            exit 1
+          }
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || {
+            echo "发布标签必须指向 main 的提交" >&2
+            exit 1
+          }
+
+      # npm 通过 GitHub Actions 的 OIDC 身份发布；不要配置 NODE_AUTH_TOKEN。
+      - run: npm publish --access public
