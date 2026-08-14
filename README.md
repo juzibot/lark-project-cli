@@ -88,6 +88,27 @@ lark-project --version
 
 如果 MCP 配置的 `command` 是 `node` 且 `args` 指向仓库内的 `dist/mcp/cli.js`，构建完成后重启 MCP 客户端即可加载新版本。
 
+## 维护者发版
+
+发布由 GitHub Actions 完成，不能在本机直接执行 `npm publish`。首次启用前，需要完成两项一次性配置：
+
+1. 在 npm 包 `lark-project-cli` 的 **Settings → Trusted Publisher** 配置 GitHub Actions：仓库填写 `juzibot/lark-project-cli`，工作流文件填写 `publish.yml`，允许操作选择 `npm publish`。
+2. 在 GitHub 仓库 **Settings → Environments** 创建 `npm-production`，并设置发布审批人。发布工作流会等待该环境审批。
+
+之后每个版本按以下步骤发布：
+
+```bash
+# 1. 在功能分支更新 package.json 与 package-lock.json 中的版本，走 PR 合并 main。
+
+# 2. main 合并后，在 main 的对应提交创建并推送同名标签。
+git checkout main
+git pull --ff-only origin main
+git tag -a v1.0.3 -m "release: v1.0.3"
+git push origin v1.0.3
+```
+
+推送 `v*` 标签后，[发布工作流](.github/workflows/publish.yml) 会校验标签和 `package.json` 版本一致、标签提交已在 `main`，然后安装依赖、构建、运行测试并发布到 npm。发布过程使用 npm Trusted Publishing 的短期 OIDC 身份，不保存 npm Token、OTP 或通行密钥。PR 和 `main` 推送会由 [CI 工作流](.github/workflows/ci.yml) 执行构建、测试和打包预演。
+
 ## Configuration
 
 ### Admin first-time setup
