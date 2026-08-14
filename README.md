@@ -107,6 +107,16 @@ git tag -a v1.0.3 -m "release: v1.0.3"
 git push origin v1.0.3
 ```
 
+通过 GitHub CLI 创建发布 PR 时，正文必须使用 Markdown 文件传入，避免把换行转义字符显示成普通文本：
+
+```bash
+gh pr create --base main --head release/2026-08-14 \
+  --title "release: prepare v1.0.3" \
+  --body-file /tmp/lark-project-cli-pr.md
+```
+
+仓库的 [PR 模板](.github/pull_request_template.md) 提供了统一的“变更、验证、风险与回滚”结构。不要在 `--body` 参数中拼接转义换行来创建多行正文。
+
 推送 `v*` 标签后，[发布工作流](.github/workflows/publish.yml) 会校验标签和 `package.json` 版本一致、标签提交已在 `main`，然后安装依赖、构建、打包预演并发布到 npm。发布过程使用 npm Trusted Publishing 的短期 OIDC 身份，不保存 npm Token、OTP 或通行密钥。PR 和 `main` 推送会由 [CI 工作流](.github/workflows/ci.yml) 执行构建和打包预演。
 
 ## Configuration
